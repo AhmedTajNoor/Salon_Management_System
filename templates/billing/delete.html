@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Invoice{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> Delete Invoice
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-4">
+                    Are you sure you want to delete invoice <strong>{{ object.invoice_number }}</strong>?
+                </p>
+                <p class="text-muted small">
+                    <strong>Customer:</strong> {{ object.customer.name }}<br>
+                    <strong>Amount:</strong> BDT {{ object.final_amount|floatformat:2 }}<br>
+                    <strong>Status:</strong> {{ object.get_status_display }}
+                </p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Yes, Delete
+                        </button>
+                        <a href="{% url 'billing:list' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

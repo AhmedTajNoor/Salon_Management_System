@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Invoice #{{ invoice.invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'billing:list' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Invoices
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Invoice #{{ invoice.invoice_number }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6>Customer Information</h6>
+                        <p class="mb-0"><strong>{{ invoice.customer.name }}</strong></p>
+                        <p class="mb-0">Phone: {{ invoice.customer.phone }}</p>
+                        <p class="mb-0">Email: {{ invoice.customer.email }}</p>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <h6>Invoice Details</h6>
+                        <p class="mb-0"><strong>Invoice #:</strong> {{ invoice.invoice_number }}</p>
+                        <p class="mb-0"><strong>Issue Date:</strong> {{ invoice.issue_date|date:"M d, Y" }}</p>
+                        <p class="mb-0"><strong>Status:</strong> 
+                            <span class="badge bg-{% if invoice.status == 'paid' %}success{% elif invoice.status == 'issued' %}info{% elif invoice.status == 'draft' %}warning{% else %}danger{% endif %}">
+                                {{ invoice.get_status_display }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                <hr>
+
+                <h6>Appointment & Service Details</h6>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="mb-0"><strong>Service:</strong> {{ invoice.appointment.service.name }}</p>
+                        <p class="mb-0"><strong>Employee:</strong> {{ invoice.appointment.employee.name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-0"><strong>Appointment Date:</strong> {{ invoice.appointment.appointment_date|date:"M d, Y - H:i" }}</p>
+                    </div>
+                </div>
+
+                <hr>
+
+                <h6>Billing Summary</h6>
+                <table class="table table-borderless">
+                    <tr>
+                        <td>Subtotal:</td>
+                        <td class="text-end"><strong>BDT {{ invoice.subtotal|floatformat:2 }}</strong></td>
+                    </tr>
+                    {% if invoice.tax_amount > 0 %}
+                    <tr>
+                        <td>Tax ({{ invoice.tax_rate }}%):</td>
+                        <td class="text-end"><strong>BDT {{ invoice.tax_amount|floatformat:2 }}</strong></td>
+                    </tr>
+                    {% endif %}
+                    {% if invoice.discount > 0 %}
+                    <tr>
+                        <td>Discount:</td>
+                        <td class="text-end"><strong>-BDT {{ invoice.discount|floatformat:2 }}</strong></td>
+                    </tr>
+                    {% endif %}
+                    <tr style="border-top: 2px solid #000;">
+                        <td><strong>Total Amount:</strong></td>
+                        <td class="text-end"><strong style="font-size: 18px;">BDT {{ invoice.final_amount|floatformat:2 }}</strong></td>
+                    </tr>
+                </table>
+
+                {% if invoice.notes %}
+                <div class="alert alert-info">
+                    <strong>Notes:</strong><br>
+                    {{ invoice.notes }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Actions</h6>
+            </div>
+            <div class="card-body d-grid gap-2">
+                {% if user.is_superuser or user.is_staff %}
+                <a href="{% url 'billing:edit' invoice.id %}" class="btn btn-warning">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+                <a href="{% url 'billing:delete' invoice.id %}" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Delete
+                </a>
+                {% endif %}
+                <a href="{% url 'billing:list' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
